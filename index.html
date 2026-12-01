@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>موهبة | المستوى الثالث</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#08090c;color:#f5f1e8;
+ font-family:Arial,sans-serif;padding:22px 16px;
+}
+header{text-align:center;padding:30px 0}
+.logo{color:#d8b66b;font-size:14px;letter-spacing:4px}
+h1{font-size:32px;margin:15px 0 8px}
+h1 span{color:#d8b66b}
+.sub{color:#999;font-size:14px;line-height:1.8}
+.container{max-width:650px;margin:auto}
+.card{
+ background:#111318;border:1px solid #34302a;
+ border-radius:20px;padding:22px;margin:18px 0;
+}
+h2{font-size:20px;margin-top:0}
+.gold{color:#d8b66b}
+.domains{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.domain{
+ background:#191b21;color:white;border:1px solid #393939;
+ padding:20px 8px;border-radius:14px;font-size:16px;
+ cursor:pointer;min-height:85px
+}
+.domain:active,.domain:hover{border-color:#d8b66b}
+button{font-family:inherit}
+.mainbtn{
+ width:100%;padding:16px;border:0;border-radius:12px;
+ background:#c5a45e;color:#101010;font-size:17px;
+ font-weight:bold;cursor:pointer;margin-top:12px
+}
+.option{
+ display:block;width:100%;text-align:right;
+ padding:16px;margin:10px 0;border-radius:12px;
+ background:#191b21;color:white;border:1px solid #393939;
+ font-size:16px;cursor:pointer
+}
+.option.selected{border:2px solid #d8b66b;background:#29251b}
+.option.correct{border:2px solid #48b879}
+.option.wrong{border:2px solid #e16c6c}
+.muted{color:#999;font-size:14px}
+.progress{height:7px;background:#292929;border-radius:8px;margin:15px 0}
+.bar{height:7px;background:#d8b66b;border-radius:8px;width:0}
+.hidden{display:none}
+.feedback{padding:12px;border-radius:10px;margin-top:15px;line-height:1.8}
+.stats{display:flex;justify-content:space-between;color:#c5a45e}
+footer{text-align:center;color:#777;font-size:12px;padding:25px}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <div class="logo">MAWHIBA · LEVEL 3</div>
+ <h1>مقياس <span>موهبة</span></h1>
+ <div class="sub">رحلتك نحو التميز تبدأ من هنا<br>منصة تدريبية للمستوى الثالث</div>
+</header>
+
+<section id="home" class="card">
+ <h2>اختر المجال التدريبي</h2>
+ <p class="muted">اختر مجالًا وابدأ الاختبار. لكل سؤال أربعة خيارات.</p>
+ <div class="domains">
+  <button class="domain" onclick="start('verbal')">📖<br>الاستدلال اللفظي</button>
+  <button class="domain" onclick="start('math')">🔢<br>الاستدلال الرياضي</button>
+  <button class="domain" onclick="start('science')">🔬<br>الاستدلال العلمي</button>
+  <button class="domain" onclick="start('spatial')">🧩<br>الاستدلال المكاني</button>
+ </div>
+</section>
+
+<section id="quiz" class="card hidden">
+ <div class="stats">
+  <span id="category"></span>
+  <span id="counter"></span>
+ </div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <h2 id="question"></h2>
+ <div id="options"></div>
+ <div id="feedback" class="feedback hidden"></div>
+ <button id="next" class="mainbtn" onclick="nextQuestion()" disabled>السؤال التالي</button>
+</section>
+
+<section id="result" class="card hidden">
+ <h2 class="gold">انتهى الاختبار!</h2>
+ <p id="score" style="font-size:30px;text-align:center"></p>
+ <p id="message" class="muted" style="text-align:center"></p>
+ <button class="mainbtn" onclick="home()">العودة للمجالات</button>
+</section>
+
+<footer>منصة تدريبية مستقلة · ليست اختبارًا رسميًا من موهبة</footer>
+</div>
+
+<script>
+const data={
+verbal:{
+name:"الاستدلال اللفظي",
+questions:[
+["طبيب : مستشفى","معلم : مدرسة","كتاب : قلم","شجرة : ماء","طائرة : مطار",0],
+["ما الكلمة المختلفة؟","تفاح","موز","جزر","عنب",2],
+["مرادف كلمة (شاسع) هو:","ضيق","واسع","قصير","قريب",1],
+["قلم : كتابة، فرشاة : ؟","رسم","قراءة","حساب","قياس",0],
+["ما الكلمة التي تكمل العلاقة: الليل : القمر، النهار : ؟","النجوم","الشمس","المطر","السحاب",1]
+]},
+math:{
+name:"الاستدلال الرياضي",
+questions:[
+["ما العدد التالي؟ 3، 6، 12، 24، ؟","36","42","48","50",2],
+["إذا كان 5س = 40، فما قيمة س؟","5","6","8","10",2],
+["ما ناتج 15% من 200؟","15","20","30","40",2],
+["مستطيل طوله 8 وعرضه 5، فما مساحته؟","13","26","40","80",2],
+["ما العدد المختلف؟","9","16","25","30",3]
+]},
+science:{
+name:"الاستدلال العلمي",
+questions:[
+["أي عضو مسؤول عن ضخ الدم؟","الرئة","القلب","الكبد","المعدة",1],
+["ما العملية التي يصنع بها النبات غذاءه؟","التنفس","التبخر","البناء الضوئي","الهضم",2],
+["أي المواد التالية موصل جيد للكهرباء؟","الخشب","البلاستيك","النحاس","الزجاج",2],
+["ماذا يحدث للماء عند وصوله إلى درجة الغليان؟","يتجمد","يتحول إلى بخار","يصبح صلبًا","يختفي",1],
+["أي الكواكب أقرب إلى الشمس؟","الأرض","المريخ","عطارد","المشتري",2]
+]},
+spatial:{
+name:"الاستدلال المكاني",
+questions:[
+["إذا أدرت سهمًا يشير إلى الأعلى 90 درجة مع عقارب الساعة، فأين سيشير؟","اليسار","اليمين","الأسفل","الأعلى",1],
+["كم ضلعًا للمكعب؟","4","6","8","12",3],
+["ما الشكل الناتج عن جمع مثلثين متطابقين على أحد أضلاعهما؟","مربع دائمًا","مثلث","شكل رباعي","دائرة",2],
+["إذا كان أمامك مرآة، فما الذي يحدث للصورة؟","تنعكس جانبيًا","تصبح أصغر دائمًا","تختفي","تتحول إلى لون آخر",0],
+["كم وجهًا للمكعب؟","4","6","8","12",1]
+]}
+};
+
+let current=[],index=0,score=0,answered=false,selected=-1;
+
+function start(type){
+ current=data[type].questions;
+ index=0;score=0;
+ document.getElementById('home').classList.add('hidden');
+ document.getElementById('result').classList.add('hidden');
+ document.getElementById('quiz').classList.remove('hidden');
+ document.getElementById('category').textContent=data[type].name;
+ showQuestion();
+}
+function showQuestion(){
+ answered=false;selected=-1;
+ let q=current[index];
+ document.getElementById('counter').textContent=
+ "السؤال "+(index+1)+" من "+current.length;
+ document.getElementById('bar').style.width=
+ (index/current.length*100)+"%";
+ document.getElementById('question').textContent=q[0];
+ document.getElementById('feedback').classList.add('hidden');
+ let area=document.getElementById('options');
+ area.innerHTML="";
+ q.slice(1,5).forEach((option,i)=>{
+ let b=document.createElement('button');
+ b.className='option';
+ b.textContent=["أ) ","ب) ","ج) ","د) "][i]+option;
+ b.onclick=()=>choose(i);
+ area.appendChild(b);
+ });
+ document.getElementById('next').disabled=true;
+ document.getElementById('next').textContent=
+ index===current.length-1?"عرض النتيجة":"السؤال التالي";
+}
+function choose(i){
+ if(answered)return;
+ answered=true;selected=i;
+ let correct=current[index][5];
+ document.querySelectorAll('.option').forEach((b,n)=>{
+ if(n===correct)b.classList.add('correct');
+ if(n===i&&i!==correct)b.classList.add('wrong');
+ b.disabled=true;
+ });
+ let f=document.getElementById('feedback');
+ f.classList.remove('hidden');
+ if(i===correct){
+ score++;
+ f.textContent="✓ إجابة صحيحة! أحسنت.";
+ f.style.background="#173225";
+ }else{
+ f.textContent="الإجابة الصحيحة هي: "+
+ ["أ) ","ب) ","ج) ","د) "][correct]+current[index][correct+1];
+ f.style.background="#332020";
+ }
+ document.getElementById('next').disabled=false;
+}
+function nextQuestion(){
+ if(!answered)return;
+ index++;
+ if(index<current.length){showQuestion();return;}
+ document.getElementById('quiz').classList.add('hidden');
+ document.getElementById('result').classList.remove('hidden');
+ document.getElementById('score').textContent=
+ score+" / "+current.length;
+ document.getElementById('message').textContent=
+ score===current.length?"ممتاز! جميع إجاباتك صحيحة.":
+ score>=3?"أداء جيد! استمر في التدريب.":
+ "لا بأس، راجع الأسئلة وحاول مرة أخرى.";
+}
+function home(){
+ document.getElementById('result').classList.add('hidden');
+ document.getElementById('home').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
